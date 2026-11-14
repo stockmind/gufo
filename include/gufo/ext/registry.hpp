@@ -11,6 +11,7 @@
 #include "gufo/ext/embeddings.hpp"
 #include "gufo/ext/image.hpp"
 #include "gufo/ext/model_source.hpp"
+#include "gufo/ext/music.hpp"
 #include "gufo/ext/options.hpp"
 #include "gufo/ext/rerank.hpp"
 #include "gufo/ext/text.hpp"
@@ -26,6 +27,7 @@ enum class Capability {
   kSpeechSynthesis,
   kImageGeneration,
   kVideoGeneration,
+  kMusicGeneration,
   kDecision,
   kRerank,
 };
@@ -79,6 +81,7 @@ public:
   void AddTtsProvider(TtsProvider provider);
   void AddImageProvider(ImageProvider provider);
   void AddVideoProvider(VideoProvider provider);
+  void AddMusicProvider(MusicProvider provider);
   void AddDecisionProvider(DecisionProvider provider);
   void AddRerankProvider(RerankProvider provider);
   void AddTextProvider(TextProvider provider);

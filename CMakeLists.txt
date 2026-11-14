@@ -546,32 +546,38 @@ if (ENGINE_ENABLE_HIP)
 endif()
 
 add_library(gufo_http STATIC
-  src/serving/audio/audio_buffer.cpp
-  src/serving/api/image_api.cpp
-  src/serving/vision/image_service.cpp
-  src/serving/api/sdapi.cpp
-  src/serving/api/audio_asr_api.cpp
-  src/serving/audio/asr_service.cpp
-  src/serving/api/embeddings_api.cpp
-  src/serving/embed/embedding_service.cpp
-  src/serving/api/rerank_api.cpp
-  src/serving/embed/rerank_service.cpp
-  src/serving/api/audio_tts_api.cpp
-  src/serving/audio/tts_service.cpp
-  src/serving/api/video_api.cpp
-  src/serving/vision/video_jobs.cpp
   src/serving/api/api_routes.cpp
+  src/serving/api/audio_asr_api.cpp
+  src/serving/api/audio_tts_api.cpp
+  src/serving/api/embeddings_api.cpp
+  src/serving/api/image_api.cpp
+  src/serving/api/media_jobs.cpp
   src/serving/api/multipart.cpp
   src/serving/api/websocket_upgrade.cpp
   src/protocol/websocket/cpp/websocket.cpp
+  src/serving/api/music_api.cpp
+  src/serving/api/openai_chat.cpp
+  src/serving/api/rerank_api.cpp
+  src/serving/api/sdapi.cpp
+  src/serving/api/video_api.cpp
+  src/serving/api/websocket.cpp
+  src/serving/audio/asr_service.cpp
   src/serving/audio/asr_websocket.cpp
-  src/serving/audio/voice_websocket.cpp
-  src/serving/audio/voice_page.cpp
-  src/serving/decision/decision_service.cpp
+  src/serving/audio/audio_buffer.cpp
+  src/serving/audio/music_wav.cpp
+  src/serving/audio/tts_service.cpp
   src/serving/audio/tts_websocket.cpp
+  src/serving/audio/voice_page.cpp
+  src/serving/audio/voice_websocket.cpp
+  src/serving/decision/decision_service.cpp
+  src/serving/embed/embedding_service.cpp
+  src/serving/embed/rerank_service.cpp
   src/serving/text/chat_request.cpp
   src/serving/text/generation_parse/cpp/generation_parse.cpp
   src/serving/api/openai_chat.cpp
+  src/serving/text/generation_parse.cpp
+  src/serving/vision/image_service.cpp
+  src/serving/vision/video_jobs.cpp
 )
 target_link_libraries(gufo_http PUBLIC gufo_logging gufo_ext_runtime gufo_core gufo_qwen_text)
 
@@ -601,6 +607,8 @@ add_executable(gufo
   src/cli/decide/decide.cpp
   src/cli/video/video.cpp
   src/cli/serve/serve_request.cpp
+  src/cli/music/music.cpp
+  src/eval/http_client.cpp
 )
 target_link_libraries(gufo PRIVATE gufo_cache gufo_diagnostics gufo_core
   gufo_llm_cli gufo_cli_host gufo_serve_launch gufo_http gufo_serving

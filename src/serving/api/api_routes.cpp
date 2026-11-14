@@ -42,6 +42,7 @@
 #include "src/serving/api/audio_tts_api.hpp"
 #include "src/serving/api/embeddings_api.hpp"
 #include "src/serving/api/image_api.hpp"
+#include "src/serving/api/music_api.hpp"
 #include "src/serving/api/openai_chat.hpp"
 #include "src/serving/api/rerank_api.hpp"
 #include "src/serving/api/responses_logprobs.hpp"
@@ -408,13 +409,11 @@ std::vector<std::string> ServedIds(const std::string& primary,
   return ids;
 }
 
-HttpResponse ListModels(TextGenerationBackend* backend,
-                        const VideoJobService* video_jobs,
-                        const TtsService* tts, const AsrService* asr,
-                        const ImageService* images,
-                        const EmbeddingService* embeddings,
-                        const DecisionService* decisions,
-                        const RerankService* rerank) {
+HttpResponse ListModels(
+    TextGenerationBackend* backend, const VideoJobService* video_jobs,
+    const TtsService* tts, const AsrService* asr, const ImageService* images,
+    const EmbeddingService* embeddings, const DecisionService* decisions,
+    const RerankService* rerank, const MusicService* music) {
   json::Value resp = json::Value::object();
   resp["object"] = "list";
   json::Value data = json::Value::array();
@@ -466,6 +465,21 @@ HttpResponse ListModels(TextGenerationBackend* backend,
       model["owned_by"] = "operator-supplied-minimax";
       model["root"] = "minimax-h3";
       model["capability"] = "video";
+      data.push_back(std::move(model));
+    }
+  }
+  if (music != nullptr && music->ready()) {
+    for (const auto& id :
+         ServedIds(music->model_id(), music->model_aliases())) {
+      json::Value model = json::Value::object();
+      model["id"] = id;
+      model["object"] = "model";
+      model["created"] = Now();
+      model["owned_by"] = "operator-supplied";
+      model["capability"] = "music";
+      json::Value gufo = json::Value::object();
+      gufo["music"] = MusicCapabilitiesJson(music->capabilities());
+      model["gufo"] = std::move(gufo);
       data.push_back(std::move(model));
     }
   }
@@ -1277,16 +1291,14 @@ std::string HttpRequest::query_param(const std::string& key) const {
 // HttpServer
 // ---------------------------------------------------------------------------
 
-HttpServer::HttpServer(std::string host, int port,
-                       std::shared_ptr<TextGenerationBackend> backend,
-                       std::shared_ptr<VideoJobService> video_jobs,
-                       std::shared_ptr<TtsService> tts,
-                       std::shared_ptr<AsrService> asr,
-                       HttpServerOptions options,
-                       std::shared_ptr<ImageService> images,
-                       std::shared_ptr<EmbeddingService> embeddings,
-                       std::shared_ptr<DecisionService> decisions,
-                       std::shared_ptr<RerankService> rerank)
+HttpServer::HttpServer(
+    std::string host, int port, std::shared_ptr<TextGenerationBackend> backend,
+    std::shared_ptr<VideoJobService> video_jobs,
+    std::shared_ptr<TtsService> tts, std::shared_ptr<AsrService> asr,
+    HttpServerOptions options, std::shared_ptr<ImageService> images,
+    std::shared_ptr<EmbeddingService> embeddings,
+    std::shared_ptr<DecisionService> decisions,
+    std::shared_ptr<RerankService> rerank, std::shared_ptr<MusicService> music)
     : host_(std::move(host)),
       port_(port),
       backend_(std::move(backend)),
@@ -1297,6 +1309,7 @@ HttpServer::HttpServer(std::string host, int port,
       embeddings_(std::move(embeddings)),
       decisions_(std::move(decisions)),
       rerank_(std::move(rerank)),
+      music_(std::move(music)),
       options_(std::move(options)),
       metrics_(MetricsEndpoint(backend_, embeddings_, asr_, rerank_)) {
   if (options_.max_request_body_bytes == 0 || options_.max_connections == 0) {
@@ -1507,6 +1520,7 @@ HttpResponse HttpServer::handle_request(const HttpRequest& req) {
                        (asr_ != nullptr && asr_->ready()) ||
                        (embeddings_ != nullptr && embeddings_->ready()) ||
                        (rerank_ != nullptr && rerank_->ready()) ||
+                       (music_ != nullptr && music_->ready()) ||
                        images_ != nullptr || decisions_ != nullptr;
     if (!ready) {
       return Err(503, "Service Unavailable", "model service is not ready",
@@ -1528,6 +1542,8 @@ HttpResponse HttpServer::handle_request(const HttpRequest& req) {
       body["model"] = decisions_->model_id;
     } else if (images_ != nullptr) {
       body["model"] = images_->model_id();
+    } else if (music_ != nullptr) {
+      body["model"] = music_->model_id();
     } else {
       body["model"] = "minimax-h3";
     }
@@ -1537,7 +1553,7 @@ HttpResponse HttpServer::handle_request(const HttpRequest& req) {
       (req.path == "/v1/models" || req.path == "/models")) {
     return ListModels(backend_.get(), video_jobs_.get(), tts_.get(), asr_.get(),
                       images_.get(), embeddings_.get(), decisions_.get(),
-                      rerank_.get());
+                      rerank_.get(), music_.get());
   }
   if (req.path == "/v1/systemone") {
     if (req.method != "POST")
@@ -1592,6 +1608,12 @@ HttpResponse HttpServer::handle_request(const HttpRequest& req) {
       return Err(503, "Service Unavailable", "ASR is not configured",
                  "server_error", "asr_service_unavailable");
     return HandleAsrWebSocket(req, *asr_);
+  }
+  if (IsMusicApiPath(req.path)) {
+    if (music_ == nullptr || !music_->ready())
+      return Err(503, "Service Unavailable", "music service is not configured",
+                 "server_error", "music_service_unavailable");
+    return HandleMusicApiRequest(req, *music_);
   }
   if (IsVideoApiPath(req.path)) {
     if (video_jobs_ == nullptr || !video_jobs_->ready()) {
