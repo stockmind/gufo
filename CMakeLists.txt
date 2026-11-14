@@ -585,10 +585,13 @@ add_library(gufo_http STATIC
   src/serving/api/video_api.cpp
   src/serving/vision/video_jobs/cpp/video_jobs.cpp
   src/serving/api/api_routes.cpp
+  src/serving/api/media_jobs.cpp
   src/serving/api/multipart.cpp
+  src/serving/api/music_api.cpp
   src/serving/api/websocket_upgrade.cpp
   src/protocol/websocket/cpp/websocket.cpp
   src/serving/audio/asr_websocket.cpp
+  src/serving/audio/music_wav.cpp
   src/serving/audio/voice_websocket.cpp
   src/serving/audio/voice_page.cpp
   src/serving/decision/decision_service.cpp
@@ -625,6 +628,7 @@ add_executable(gufo
   src/cli/decide/decide.cpp
   src/cli/video/video.cpp
   src/cli/serve/serve_request.cpp
+  src/cli/music/music.cpp
 )
 target_link_libraries(gufo PRIVATE gufo_cache gufo_diagnostics gufo_core
   gufo_llm_cli gufo_cli_host gufo_serve_launch gufo_http gufo_serving
