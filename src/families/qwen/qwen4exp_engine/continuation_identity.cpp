@@ -1,6 +1,7 @@
 #include "src/families/qwen/qwen4exp_engine/continuation_identity.hpp"
 
 #include <algorithm>
+#include <gufo/ext/experimental/arch.hpp>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -41,6 +42,7 @@ std::vector<std::uint8_t> Qwen4expCompatibilityIdentity(
   std::ostringstream identity;
   identity << "schema=gufo-text-continuation-v2\n"
            << "model_kind=" << tags.model_kind << '\n'
+           << "device_arch=" << hip::CurrentDeviceArch() << '\n'
            << "artifact_id=" << artifact_scheme << ':' << artifact_fingerprint
            << '\n'
            << "tokenizer=embedded-in-artifact\n"

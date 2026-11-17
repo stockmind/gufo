@@ -28,8 +28,10 @@
 
 #include <gufo/ext/mapped_prefetch.hpp>
 #include <gufo/ext/platform/mapped_file.hpp>
+#include <gufo/ext/experimental/arch.hpp>
 #include "src/models/minimax_h3/prompt_encoder.hpp"
 #include "src/models/minimax_h3/prompt_encoder_ops.hip.hpp"
+#include "src/runtime/hip/arch.hpp"
 
 namespace gufo::minimax_h3 {
 namespace {
@@ -103,11 +105,11 @@ bool ValidateTarget(int* device, std::string* error) {
     SetError(error, HipError("hipGetDeviceProperties", status));
     return false;
   }
-  if (!std::string_view(properties.gcnArchName).starts_with("gfx1151") ||
+  if (!gufo::hip::IsRdna35(properties.gcnArchName) ||
       properties.integrated == 0) {
     SetError(error,
-             "MiniMax H3 prompt encoder supports only integrated gfx1151 "
-             "Strix Halo; detected " +
+             "MiniMax H3 prompt encoder supports only integrated RDNA 3.5 "
+             "APUs (gfx1151 Strix Halo, gfx1150 Strix Point); detected " +
                  std::string(properties.gcnArchName));
     return false;
   }
