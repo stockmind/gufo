@@ -14,6 +14,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
+#include <gufo/ext/experimental/arch.hpp>
 #include <gufo/ext/experimental/rocblas_gemm.hpp>
 #include <gufo/ext/experimental/weight_upload.hpp>
 #include <gufo/ext/mapped_prefetch.hpp>
@@ -30,6 +31,7 @@
 
 #include "src/models/qwen3_tts/hip/speech_decoder_ops.hpp"
 #include "src/models/qwen3_tts/loader.hpp"
+#include "src/runtime/hip/arch.hpp"
 
 namespace gufo::models::qwen3_tts::hip {
 namespace {
@@ -481,10 +483,11 @@ struct SpeechDecoderHipRuntime::Impl {
     hipDeviceProp_t properties{};
     RequireHip(hipGetDeviceProperties(&properties, device),
                "hipGetDeviceProperties");
-    if (!std::string_view(properties.gcnArchName).starts_with("gfx1151") ||
+    if (!gufo::hip::IsRdna35(properties.gcnArchName) ||
         properties.integrated == 0) {
       throw std::runtime_error(
-          "Qwen3-TTS speech decoder supports integrated gfx1151 Strix Halo");
+          "Qwen3-TTS speech decoder supports integrated RDNA 3.5 APUs "
+          "(gfx1151 Strix Halo, gfx1150 Strix Point)");
     }
     const auto decoder_regions = model.RegionsFor("decoder.");
     if (decoder_regions.size() != 1) {

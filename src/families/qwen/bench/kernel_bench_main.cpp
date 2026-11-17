@@ -144,7 +144,7 @@ private:
 void PrintHelp(std::string_view program) {
   std::cout
       << "Usage: " << program << " [options]\n\n"
-      << "Benchmark existing gfx1151 GPU kernels with unprofiled HIP-event "
+      << "Benchmark existing RDNA 3.5 GPU kernels with unprofiled HIP-event "
          "timing.\n\n"
       << "Options:\n"
       << "  --kernel <LIST>       Comma-separated cases: decode-attention, "
@@ -1029,9 +1029,9 @@ int Run(std::span<const char* const> args) {
   HIP_CHECK(hipGetDevice(&device));
   hipDeviceProp_t properties{};
   HIP_CHECK(hipGetDeviceProperties(&properties, device));
-  if (std::string_view(properties.gcnArchName).find("gfx1151") ==
-      std::string_view::npos) {
-    throw std::runtime_error("gufo-kernel-bench requires gfx1151");
+  if (!gufo::hip::IsRdna35(properties.gcnArchName)) {
+    throw std::runtime_error(
+        "gufo-kernel-bench requires an RDNA 3.5 GPU (gfx1151 or gfx1150)");
   }
 
   const auto inventory = gufo::diagnostics::CollectSystemInventory();
