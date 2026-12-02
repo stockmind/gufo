@@ -15,7 +15,7 @@
 #include <vector>
 
 #include "qfn_mmq.h"
-#include "src/core/gguf_reader.hpp"
+#include "src/core/gguf/cpp/gguf_reader.hpp"
 #include "src/core/hip/hip_utils.hpp"
 #include "src/core/model_config.hpp"
 #include "src/core/quant/ggml_dequant.hpp"
