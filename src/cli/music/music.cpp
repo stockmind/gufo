@@ -13,8 +13,8 @@
 #include "gufo/ext/registry.hpp"
 #include "src/cli/arg_parser.hpp"
 #include "src/cli/provider_options.hpp"
-#include "src/cli/serve/music_wav.hpp"
 #include "src/core/json/cpp/json.hpp"
+#include "src/serving/audio/music_wav.hpp"
 
 namespace gufo::cli {
 namespace {
