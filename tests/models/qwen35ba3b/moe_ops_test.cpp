@@ -14,10 +14,10 @@
 #include <string>
 #include <vector>
 
-#include "src/core/gguf_reader.hpp"
-#include "src/core/hip/hip_utils.hpp"
-#include "src/core/model_config.hpp"
-#include "src/core/quant/ggml_dequant.hpp"
+#include "src/formats/gguf/cpp/gguf_reader.hpp"
+#include "src/runtime/hip/hip_utils.hpp"
+#include "src/runtime/model/model_config.hpp"
+#include "src/runtime/quant/ggml_dequant.hpp"
 #include "src/families/qwen/kernels/ops/gemm.hpp"
 #include "src/models/qwen/hip/executor.hpp"
 #include "src/models/qwen/hip/ops/moe.hpp"
@@ -26,7 +26,6 @@
 #include "tests/models/qwen/hip/support/device_buffer.hpp"
 #include "tests/models/qwen/hip/support/device.hpp"
 
-#include "qfn_mmq.h"
 #include "src/families/qwen/qwen4exp_engine/rocm/kernels.hpp"
 
 namespace {
@@ -325,20 +324,12 @@ void CheckDecodeMoe(const Fixture& f, hipStream_t stream,
                         d_shexp_act.data(), d_shexp_out.data(), f.kHidden,
                         f.kSharedFf, stream);
 
-  // Routed experts.
-  if (!force_fallback) {
-    const int rc = qfn_mmq_moe_gated_vec(
-        static_cast<int>(GgmlType::kQ8_0), d_gate_q.data(), d_up_q.data(),
-        d_x.data(), d_ids.data(), d_gate_e.data(),
-        static_cast<int>(f.kExpertFf), static_cast<int>(f.kHidden), 1,
-        static_cast<int>(f.kExperts), static_cast<int>(f.kUsed), stream);
-    Expect(rc == 0, "qfn_mmq_moe_gated_vec failed");
-  } else {
-    gufo::hip::LaunchMoeSlotSwigluGemv(
-        d_gate_q.data(), GgmlType::kQ8_0, d_up_q.data(), GgmlType::kQ8_0,
-        d_x.data(), d_ids.data(), d_gate_e.data(), f.kExpertFf, f.kHidden,
-        f.kUsed, f.kUsed, stream);
-  }
+  // Routed experts through the per-slot path; the shared MMQ tier has its
+  // own checks in CheckRoutedF16/CheckRoutedPair below.
+  gufo::hip::LaunchMoeSlotSwigluGemv(
+      d_gate_q.data(), GgmlType::kQ8_0, d_up_q.data(), GgmlType::kQ8_0,
+      d_x.data(), d_ids.data(), d_gate_e.data(), f.kExpertFf, f.kHidden,
+      f.kUsed, f.kUsed, stream);
   const auto gate_e = d_gate_e.CopyToHost();
   for (std::uint32_t s = 0; s < f.kUsed; ++s) {
     const std::size_t expert = static_cast<std::size_t>(h_ids[s]);
@@ -358,19 +349,10 @@ void CheckDecodeMoe(const Fixture& f, hipStream_t stream,
   }
   std::cout << (force_fallback ? "fallback" : "mmq") << " gated experts: OK\n";
 
-  if (!force_fallback) {
-    const int rc = qfn_mmq_moe_vec(
-        static_cast<int>(GgmlType::kQ8_0), d_down_q.data(), d_gate_e.data(),
-        d_ids.data(), d_down_e.data(), static_cast<int>(f.kHidden),
-        static_cast<int>(f.kExpertFf), static_cast<int>(f.kUsed),
-        static_cast<int>(f.kExperts), 1, stream, nullptr, nullptr);
-    Expect(rc == 0, "qfn_mmq_moe_vec failed");
-  } else {
-    gufo::hip::LaunchMoeSlotGemv(d_down_q.data(), GgmlType::kQ8_0,
-                                 d_gate_e.data(), d_ids.data(),
-                                 d_down_e.data(), f.kHidden, f.kExpertFf,
-                                 f.kUsed, 1, stream);
-  }
+  gufo::hip::LaunchMoeSlotGemv(d_down_q.data(), GgmlType::kQ8_0,
+                               d_gate_e.data(), d_ids.data(),
+                               d_down_e.data(), f.kHidden, f.kExpertFf,
+                               f.kUsed, 1, stream);
 
   gufo::hip::LaunchMoeEpilogue(d_down_e.data(), d_weights.data(),
                                d_shexp_out.data(), d_shexp_gate.data(),
@@ -791,7 +773,6 @@ int main() {
     return gate;
   }
   try {
-    Expect(qfn_mmq_init(0) == 0, "qfn_mmq_init failed");
     Fixture f;
     CheckRouterTopK(f, nullptr);
     CheckDecodeMoe(f, nullptr, /*force_fallback=*/false);

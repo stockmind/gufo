@@ -13,7 +13,7 @@
 #include "src/models/qwen/modules/modules.hpp"
 #include "src/models/qwen/modules/moe.hpp"
 
-#include "qfn_mmq.h"
+#include "src/families/qwen/qwen4exp_mmq/qwen4exp_mmq.h"
 
 namespace gufo::hip {
 
@@ -52,7 +52,7 @@ void ExecuteMoeDecodeStep(hipStream_t stream, const QwenMoeScratch& moe,
       view.gate_exps.type == core::GgmlType::kQ8_0 &&
       view.up_exps.type == core::GgmlType::kQ8_0;
   if (mmq_gated) {
-    if (qfn_mmq_moe_gated_vec(kGgmlQ8_0, view.gate_exps.data,
+    if (qwen4exp_mmq_moe_gated_vec(kGgmlQ8_0, view.gate_exps.data,
                               view.up_exps.data, x, moe.ids.data(),
                               moe.gate_e.data(), static_cast<int>(expert_ff),
                               static_cast<int>(hidden), 1,
@@ -69,7 +69,7 @@ void ExecuteMoeDecodeStep(hipStream_t stream, const QwenMoeScratch& moe,
   if (view.down_exps.type == core::GgmlType::kQ8_0) {
     // Each (token, slot) pair carries its own activation row, so the down
     // projection runs as U independent rows with one expert id each.
-    if (qfn_mmq_moe_vec(kGgmlQ8_0, view.down_exps.data, moe.gate_e.data(),
+    if (qwen4exp_mmq_moe_vec(kGgmlQ8_0, view.down_exps.data, moe.gate_e.data(),
                         moe.ids.data(), moe.down_e.data(),
                         static_cast<int>(hidden), static_cast<int>(expert_ff),
                         static_cast<int>(n_used), static_cast<int>(n_experts),

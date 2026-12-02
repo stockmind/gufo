@@ -12,7 +12,7 @@
 #include <utility>
 #include <vector>
 
-#include "src/core/sampling.hpp"
+#include "src/runtime/sampling/sampling.hpp"
 #include "src/models/qwen/hip/mtp.hpp"
 
 namespace gufo::hip {
