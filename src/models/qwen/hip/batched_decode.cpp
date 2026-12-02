@@ -16,7 +16,7 @@
 #include "src/models/qwen/hip/ops/moe.hpp"
 #include "src/models/qwen/modules/moe.hpp"
 
-#include "qfn_mmq.h"
+#include "src/families/qwen/qwen4exp_mmq/qwen4exp_mmq.h"
 
 namespace gufo::hip {
 namespace {
@@ -156,7 +156,7 @@ void LaunchMoeFfn(const models::QwenLayerWeights& layer,
     constexpr std::size_t kGatedVecMaxRows = 8;
     for (std::size_t row = 0; row < batch_size; row += kGatedVecMaxRows) {
       const std::size_t rows = std::min(kGatedVecMaxRows, batch_size - row);
-      if (qfn_mmq_moe_gated_vec(
+      if (qwen4exp_mmq_moe_gated_vec(
               kGgmlQ8_0, view.gate_exps.data, view.up_exps.data,
               scratch.decode.normed.data() + row * hidden,
               moe.ids.data() + row * n_used,
@@ -175,7 +175,7 @@ void LaunchMoeFfn(const models::QwenLayerWeights& layer,
                             n_used, stream);
   }
   if (view.down_exps.type == core::GgmlType::kQ8_0) {
-    if (qfn_mmq_moe_vec(kGgmlQ8_0, view.down_exps.data, moe.gate_e.data(),
+    if (qwen4exp_mmq_moe_vec(kGgmlQ8_0, view.down_exps.data, moe.gate_e.data(),
                         moe.ids.data(), moe.down_e.data(),
                         static_cast<int>(hidden), static_cast<int>(expert_ff),
                         static_cast<int>(slots), static_cast<int>(n_experts), 1,

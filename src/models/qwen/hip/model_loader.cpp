@@ -20,11 +20,11 @@
 #include <vector>
 
 #include "src/families/qwen/kernels/ops/gemm.hpp"
-#include "src/core/quant/ggml_dequant.hpp"
+#include "src/runtime/quant/ggml_dequant.hpp"
 #include <hip/hip_fp16.h>
 #include "src/models/qwen/hip/executor.hpp"
 
-#include "qfn_mmq.h"
+#include "src/families/qwen/qwen4exp_mmq/qwen4exp_mmq.h"
 
 namespace gufo::hip {
 namespace {
@@ -528,7 +528,7 @@ std::shared_ptr<const QwenGpuModel> QwenGpuModel::CreateFromGguf(
   if (weights_opt->config.IsMoE()) {
     // The routed-expert GEMMs run on the vendored llama.cpp-derived MMQ
     // kernels; bind their device context before first use.
-    if (qfn_mmq_init(0) != 0) {
+    if (qwen4exp_mmq_init(0) != 0) {
       if (error_msg != nullptr) {
         *error_msg = "Failed to initialize the MoE quant kernel backend";
       }
