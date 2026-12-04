@@ -17,21 +17,21 @@ set(gufo_pr_targets
   cache_retention_test
   sched_policy_test
   extension_runtime_test extension_role_test
-  arg_parser_test transcribe_cli_test json_test json_parse_test json_write_test json_constraint_test json_schema_test gguf_reader_test gguf_header_test safetensors_header_test qwen_config_test qwen_draft_vocab_test
+  transcribe_cli_test json_test json_parse_test json_write_test json_constraint_test json_schema_test gguf_reader_test gguf_header_test safetensors_header_test qwen_config_test qwen_draft_vocab_test
   gguf_identity_test sha256_test
   png_test jpeg_decode_test wav_decode_test audio_decode_test base64_test websocket_frame_test
-  http_request_test multipart_test chat_request_test embedding_request_test speech_request_test image_request_test extension_manager_test model_manager_test
+  http_request_test multipart_test chat_request_test embedding_request_test speech_request_test image_request_test
   heap_placement_test
   admission_memory_test
   platform_publish_test platform_prefault_test platform_mapped_file_test
   platform_fs_test platform_library_test npu_test npu_host_ops_test
   logit_sampler_test ggml_dequant_test
-  generation_parse_test logprobs_test sampling_test image_api_test sdapi_test
+  generation_parse_test logprobs_test sampling_test sampling_parity_test image_api_test sdapi_test
   openai_chat_test http_server_test http_server_signals_test trace_test
   audio_websocket_test
   text_generation_scheduler_test layered_prefill_conformance_test
   component_text_cache_test text_model_runner_test
-  bench_cli_test prompt_cli_test text_cli_dispatch_test eval_http_client_test
+  bench_cli_test prompt_cli_test text_cli_dispatch_test
   http_client_parity model_download_driver
   extension_diagnostics_test rerank_api_test
   # BEGIN GENERATED MODEL PR TARGETS
@@ -46,8 +46,9 @@ set(gufo_pr_targets
   qwen38_flash_next_probe_test qwen38_flash_next_rope_scaling_test qwen38_flash_next_runner_options_test
   qwen3_asr_audio_api_test qwen3_asr_config_test qwen3_asr_decode_test qwen3_reranker_probe_test
   qwen3_reranker_prompt_test qwen3_tts_audio_api_test qwen3_tts_config_test
-  qwen_chat_template_test qwen_image_21_lora_test qwen_image_21_test qwen_image_21_weights_test
-  qwen_tokenizer_test video_api_test video_request_test yue2_cpu_test
+  qwen4_35b_a3b_probe_test qwen_chat_template_test qwen_image_21_lora_test
+  qwen_image_21_test qwen_image_21_weights_test qwen_tokenizer_test video_api_test
+  video_request_test yue2_cpu_test
   # END GENERATED MODEL PR TARGETS
 )
 set(gufo_pr_tests ${gufo_pr_targets})
@@ -65,12 +66,14 @@ list(REMOVE_ITEM gufo_pr_tests
   ds4_chat_template_test ds4_cli_test ds4_sampling_test inkling2_policy_test
   inkling2_probe_test inkling2_text_test qwen38_flash_next_config_test qwen38_flash_next_continuation_layout_test
   qwen38_flash_next_mtp_sampling_test qwen38_flash_next_probe_test qwen38_flash_next_rope_scaling_test
-  qwen38_flash_next_runner_options_test qwen3_reranker_probe_test qwen3_reranker_prompt_test)
+  qwen38_flash_next_runner_options_test qwen3_reranker_probe_test qwen3_reranker_prompt_test
+  qwen4_35b_a3b_probe_test)
 list(APPEND gufo_pr_tests
   "ds4\.template" "ds4\.cli" "ds4\.sampling" "inkling2\.policy" "inkling2\.probe"
   "inkling2\.text" "qwen38_flash_next\.config" "qwen38_flash_next\.continuation_layout"
   "qwen38_flash_next\.mtp_sampling" "qwen38_flash_next\.probe" "qwen38_flash_next\.rope_scaling"
-  "qwen38_flash_next\.runner_options" "qwen3_reranker\.probe" "qwen3_reranker\.prompt")
+  "qwen38_flash_next\.runner_options" "qwen3_reranker\.probe" "qwen3_reranker\.prompt"
+  "qwen4_35b_a3b\.probe")
 # END GENERATED MODEL CTEST OVERRIDES
 list(APPEND gufo_pr_tests
   gufo_version gufo_help serve_cli_test cli_parity_test eval_http_test functional_runner_test
@@ -79,7 +82,8 @@ list(APPEND gufo_pr_tests
   npu_decoder_plan_test npu_prefill_plan_test kernel_resources_parser_test check_docs_test check_pr_title_test
   cache_growth_test prune_caches_test
   generate_infrastructure_test extension_distribution_test
-  check_extension_isolation_test check_source_layout_test extension_isolation_report
+  check_extension_isolation_test check_source_layout_test review_risk_test
+  extension_isolation_report
   extension_layer_rules_gate
   extension_family_graph_gate extension_metadata_test
   check_target_graph_test extension_link_graph_gate extension_sdk_layout_test
@@ -96,7 +100,7 @@ if (WIN32)
     gguf_reader_test gguf_identity_test platform_publish_test
     trace_test http_server_signals_test
     http_server_test audio_websocket_test
-    component_text_cache_test eval_http_client_test cache_disk_faults_test
+    component_text_cache_test cache_disk_faults_test
     cache_boundary_test sched_boundary_test cache_adapter_test cache_slot_test
     cache_disk_test
     cache_streaming_test cache_tiered_test cache_tiered_oracle_test

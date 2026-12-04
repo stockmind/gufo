@@ -426,9 +426,9 @@ struct Encoder::Impl {
     expect("clip.vision.spatial_merge_size", 2);
     expect("clip.vision.image_size", 768);
     // The projector output width is the language trunk's embedding length
-    // (5120 for Qwen3.8-27B, 2560 for Flash-Next, 2048 for Qwen3.6-35B-A3B).
-    // The projection_dim check above already ties it to this sidecar, so no
-    // per-model allowlist is needed.
+    // (5120 for Qwen3.8-27B, 2560 for Flash-Next, 2048 for Qwen3.6-35B-A3B and
+    // Qwen4-35B-A3B). The projection_dim check above already ties it to this
+    // sidecar, so no per-model allowlist is needed.
     if (width == 0 ||
         reader->GetMetadataString("general.architecture") != "clip" ||
         reader->GetMetadataString("general.type") != "mmproj" ||
