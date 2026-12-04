@@ -58,9 +58,12 @@ public:
   std::optional<ext::ParsedOptions> ParseProviderOptions() const;
 
   /// Validates the server options, arms the log level and applies the GPU
-  /// queue plan; false after reporting a usage error.
+  /// queue plan; false after reporting a usage error. `model_uses_hip` is
+  /// false for a text provider that drives the GPU through its own runtime
+  /// (Loom), which makes no HIP call at startup.
   bool PrepareServerOptions(std::string_view subcommand,
-                            std::uint32_t provider_hardware_queues = 0);
+                            std::uint32_t provider_hardware_queues = 0,
+                            bool model_uses_hip = true);
 
   /// Serves the loaded services until shutdown.
   ServeResult Serve();
