@@ -13,6 +13,7 @@
 #include <utility>
 
 #include "gufo/ext/registry.hpp"
+#include "gufo/ext/text.hpp"
 #include "src/runtime/logging/logging.hpp"
 #include "src/runtime/logging/trace.hpp"
 #include "src/runtime/mem/ledger.hpp"
@@ -97,7 +98,21 @@ std::optional<ReasoningOptions> ResolveReasoningDefaults(
 
 std::optional<ServeResult> LaunchTextServer(ServeLaunchContext& context,
                                             TextServeConfig& config) {
-  if (!context.PrepareServerOptions("llm")) {
+  // A provider with its own GPU runtime (Loom declares `serving.hip: false`)
+  // cannot share the process with HIP, so resolve it before the boot
+  // diagnostics make any HIP call.
+  bool model_uses_hip = true;
+  if (!config.model.empty()) {
+    if (const auto* early =
+            ext::ProbeTextProvider(std::string_view(config.model))) {
+      for (const auto& info : context.registry().Providers()) {
+        if (info.id == early->id) {
+          model_uses_hip = info.uses_hip;
+        }
+      }
+    }
+  }
+  if (!context.PrepareServerOptions("llm", 0, model_uses_hip)) {
     return ServeResult{.exit_code = 2};
   }
   // Before any runner samples the host for its cache budget.

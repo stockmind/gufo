@@ -81,7 +81,8 @@ std::optional<ext::ParsedOptions> ServeLaunchContext::ParseProviderOptions()
 // `provider_hardware_queues` is the queue cap a speech provider declares in
 // its metadata; zero keeps the modality default.
 bool ServeLaunchContext::PrepareServerOptions(
-    std::string_view subcommand, std::uint32_t provider_hardware_queues) {
+    std::string_view subcommand, std::uint32_t provider_hardware_queues,
+    bool model_uses_hip) {
   if (!IsListenAddress(server_.host)) {
     std::cerr << "Error: --host must be an IPv4 or IPv6 address\n";
     return false;
@@ -109,21 +110,29 @@ bool ServeLaunchContext::PrepareServerOptions(
                                 ? LogLevel::kDebug
                                 : server_.log_level.value_or(LogLevel::kInfo);
   Logger::SetLevel(resolved);
-  // The queue plan is applied only after a valid invocation is established,
-  // and the `queue_budget` line is emitted now so an absolute threshold
-  // (`--log-level=error`) suppresses this INFO startup diagnostic with the
-  // rest of the boot sequence instead of leaking it before SetLevel ran.
-  const auto profile = subcommand == "llm" ? diagnostics::QueueProfile::kText
-                       : (subcommand == "tts" || subcommand == "asr")
-                           ? diagnostics::QueueProfile::kAudio
-                           : diagnostics::QueueProfile::kUnmeasured;
-  const auto plan = diagnostics::PlanQueues(
-      profile, diagnostics::QueryQueueCensus(),
-      std::getenv("GPU_MAX_HW_QUEUES"), provider_hardware_queues);
-  diagnostics::ApplyQueuePlan(plan);
-  Logger::Info("gpu", diagnostics::DescribeQueuePlan(subcommand, plan));
-  if (plan.may_exceed_budget) {
-    Logger::Warn("gpu", diagnostics::DescribeQueuePressure(plan));
+  if (!model_uses_hip) {
+    // A provider that drives the GPU through its own runtime cannot share
+    // the process with HIP on Linux: whichever runtime opens the device
+    // first owns it. Skip every HIP call, including the queue census.
+    Logger::Info("gpu", "event=device runtime=external provider_uses_hip=0");
+  } else {
+    // The queue plan is applied only after a valid invocation is established,
+    // and the `queue_budget` line is emitted now so an absolute threshold
+    // (`--log-level=error`) suppresses this INFO startup diagnostic with the
+    // rest of the boot sequence instead of leaking it before SetLevel ran.
+    const auto profile =
+        subcommand == "llm" ? diagnostics::QueueProfile::kText
+        : (subcommand == "tts" || subcommand == "asr")
+            ? diagnostics::QueueProfile::kAudio
+            : diagnostics::QueueProfile::kUnmeasured;
+    const auto plan = diagnostics::PlanQueues(
+        profile, diagnostics::QueryQueueCensus(),
+        std::getenv("GPU_MAX_HW_QUEUES"), provider_hardware_queues);
+    diagnostics::ApplyQueuePlan(plan);
+    Logger::Info("gpu", diagnostics::DescribeQueuePlan(subcommand, plan));
+    if (plan.may_exceed_budget) {
+      Logger::Warn("gpu", diagnostics::DescribeQueuePressure(plan));
+    }
   }
   // Deliberately emitted before the model opens: a load that fails or hangs
   // never reaches the INFO `event=listening` banner in HttpServer::run, so
