@@ -8,7 +8,7 @@
 #include <span>
 #include <utility>
 
-#include "src/core/crypto/sha256.hpp"
+#include "src/platform/crypto/sha256.hpp"
 #include "src/serving/audio/music_wav.hpp"
 
 namespace gufo::server {
