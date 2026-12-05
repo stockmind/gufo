@@ -1,7 +1,7 @@
 #include <hip/hip_bfloat16.h>
 #include <hip/hip_runtime.h>
 
-#include "src/families/qwen/eager/attention.hpp"
+#include "src/families/qwen/eager/eager_attention.hpp"
 #include "src/families/qwen/eager/bf16.hpp"
 
 namespace gufo::qwen::eager {

@@ -9,6 +9,7 @@
 
 #include "src/cli/provider_options.hpp"
 #include "src/ext/image.hpp"
+#include "src/ext/music.hpp"
 
 namespace gufo::cli {
 namespace {
@@ -51,6 +52,8 @@ void ListProviderOptions(GufoCliRegistry* registry, GufoCliBytes command,
     capability = Capability::kEmbeddings;
   else if (name == ext::kImageServeCommand)
     capability = Capability::kImageGeneration;
+  else if (name == ext::kMusicServeCommand || name == ext::kMusicCommand)
+    capability = Capability::kMusicGeneration;
   else if (name == "serve tts")
     capability = Capability::kSpeechSynthesis;
   const ProviderOptions declared(registry->registry, name, capability);

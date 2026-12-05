@@ -1,7 +1,7 @@
 # YuE2 benchmarks
 
 2026-11-14, Windows gfx1151 (Strix Halo, 96 GB carve-out), TheRock 10.0.0,
-`build/rock10` release binary. One `gufo music` request, model load excluded:
+`build/rock10` release binary. One music request over `gufo serve music`, model load excluded:
 `examples/song.json` (style and lyrics, planning `full`, seed 831001).
 
 | Stage | Work | Time |

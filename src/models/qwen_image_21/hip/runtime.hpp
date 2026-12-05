@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-#include "src/families/qwen/eager/attention.hpp"
+#include "src/families/qwen/eager/eager_attention.hpp"
 #include "src/models/qwen_image_21/hip/blas.hpp"
 #include "src/models/qwen_image_21/lora.hpp"
 #include "src/models/qwen_image_21/model.hpp"

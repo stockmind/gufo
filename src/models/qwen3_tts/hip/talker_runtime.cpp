@@ -30,7 +30,7 @@
 #include <utility>
 #include <vector>
 
-#include "src/families/qwen/eager/ops.hpp"
+#include "src/families/qwen/eager/eager_ops.hpp"
 #include "src/families/qwen/kernels/ops.hpp"
 #include "src/models/qwen3_tts/loader.hpp"
 

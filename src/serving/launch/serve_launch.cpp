@@ -56,6 +56,10 @@ std::optional<ServeResult> Launch(ServeLaunchContext& context,
                                   RerankServeConfig& config) {
   return LaunchRerankServer(context, config);
 }
+std::optional<ServeResult> Launch(ServeLaunchContext& context,
+                                  MusicServeConfig& config) {
+  return LaunchMusicServer(context, config);
+}
 
 }  // namespace
 
@@ -120,11 +124,10 @@ bool ServeLaunchContext::PrepareServerOptions(
     // and the `queue_budget` line is emitted now so an absolute threshold
     // (`--log-level=error`) suppresses this INFO startup diagnostic with the
     // rest of the boot sequence instead of leaking it before SetLevel ran.
-    const auto profile =
-        subcommand == "llm" ? diagnostics::QueueProfile::kText
-        : (subcommand == "tts" || subcommand == "asr")
-            ? diagnostics::QueueProfile::kAudio
-            : diagnostics::QueueProfile::kUnmeasured;
+    const auto profile = subcommand == "llm" ? diagnostics::QueueProfile::kText
+                         : (subcommand == "tts" || subcommand == "asr")
+                             ? diagnostics::QueueProfile::kAudio
+                             : diagnostics::QueueProfile::kUnmeasured;
     const auto plan = diagnostics::PlanQueues(
         profile, diagnostics::QueryQueueCensus(),
         std::getenv("GPU_MAX_HW_QUEUES"), provider_hardware_queues);
@@ -167,7 +170,7 @@ ServeResult ServeLaunchContext::Serve() {
               },
       },
       services_.images, services_.embeddings, services_.decisions,
-      services_.rerank);
+      services_.rerank, services_.music);
   std::string err;
   if (!server.start(&err)) {
     std::cerr << "Error starting HTTP server: " << err << "\n";

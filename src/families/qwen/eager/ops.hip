@@ -10,7 +10,7 @@
 #include <limits>
 #include <stdexcept>
 
-#include "src/families/qwen/eager/ops.hpp"
+#include "src/families/qwen/eager/eager_ops.hpp"
 
 namespace gufo::qwen::eager {
 namespace {

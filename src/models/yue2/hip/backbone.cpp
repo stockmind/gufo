@@ -13,8 +13,8 @@
 #include <string_view>
 #include <utility>
 
-#include "src/families/qwen/eager/attention.hpp"
-#include "src/families/qwen/eager/ops.hpp"
+#include "src/families/qwen/eager/eager_attention.hpp"
+#include "src/families/qwen/eager/eager_ops.hpp"
 #include "src/families/qwen/kernels/ops.hpp"
 #include "src/models/yue2/hip/kernels.hpp"
 #include "src/models/yue2/safetensors.hpp"

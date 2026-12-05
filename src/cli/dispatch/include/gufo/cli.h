@@ -315,6 +315,15 @@ typedef struct GufoCliServeDecision {
   GufoCliUnsigned context;
 } GufoCliServeDecision;
 
+/* `gufo serve music`; `root` defaults to music-jobs. */
+typedef struct GufoCliServeMusic {
+  GufoCliBytes model;
+  GufoCliString root;
+  GufoCliUnsigned ttl_seconds;
+  const GufoCliBytes* served_model_names;
+  size_t served_model_name_count;
+} GufoCliServeMusic;
+
 typedef struct GufoCliServeRerank {
   GufoCliBytes model;
   const GufoCliBytes* served_model_names;
@@ -336,6 +345,7 @@ typedef struct GufoCliServeRequest {
   const GufoCliServeEmbedding* embedding;
   const GufoCliServeDecision* decision;
   const GufoCliServeRerank* rerank;
+  const GufoCliServeMusic* music;
 } GufoCliServeRequest;
 /* Validates the request, loads the model and serves until shutdown, over
    the registry the command opened; sets `print_usage` when the usage

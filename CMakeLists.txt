@@ -615,7 +615,8 @@ add_library(gufo_serve_launch STATIC
   src/serving/vision/video_serve_launch.cpp
   src/serving/embed/embedding_serve_launch.cpp
   src/serving/embed/rerank_serve_launch.cpp
-  src/serving/decision/decision_serve_launch.cpp)
+  src/serving/decision/decision_serve_launch.cpp
+  src/serving/music/music_serve_launch.cpp)
 target_link_libraries(gufo_serve_launch PUBLIC gufo_http gufo_serving
   gufo_diagnostics gufo_logging gufo_core)
 
@@ -628,7 +629,6 @@ add_executable(gufo
   src/cli/decide/decide.cpp
   src/cli/video/video.cpp
   src/cli/serve/serve_request.cpp
-  src/cli/music/music.cpp
 )
 target_link_libraries(gufo PRIVATE gufo_cache gufo_diagnostics gufo_core
   gufo_llm_cli gufo_cli_host gufo_serve_launch gufo_http gufo_serving

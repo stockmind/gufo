@@ -33,14 +33,20 @@ another decoder.
 ## Run
 
 ```sh
-gufo music --model models/YuE2-3B \
-  --prompt "English, warm piano pop, expressive female voice, acoustic piano, 88 BPM" \
-  --lyrics-file lyrics.txt --output song.wav --score-output song.abc
+gufo serve music --model models/YuE2-3B --vae-model models/YuE2-Vae \
+  --root music-jobs --port 8080
+
+curl -s http://127.0.0.1:8080/v1/audio/music \
+  -H 'Content-Type: application/json' \
+  -d '{"prompt": "English, warm piano pop, expressive female voice, acoustic piano, 88 BPM",
+       "lyrics": "[Verse] ..."}' 
 ```
 
 Write lyrics with section tags such as `[Verse]` and `[Chorus]`; leave them out
-for an instrumental. The model chooses the length and stops on its own, at most
-after 360 s. `--seconds S` sets a shorter maximum. There are no tempo, key or
+for an instrumental. The job returns an id; the WAV is `/v1/audio/music/{id}/content`
+and the planned score `/v1/audio/music/{id}/score`. The model chooses the
+length and stops on its own, at most after 360 s; `"seconds"` sets a shorter
+maximum. There are no tempo, key or
 language fields: put them in the prompt or in the score.
 
 | Option | Meaning |

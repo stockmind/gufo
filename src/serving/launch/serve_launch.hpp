@@ -15,6 +15,7 @@
 #include "src/serving/embed/embedding_serve_launch.hpp"
 #include "src/serving/embed/rerank_serve_launch.hpp"
 #include "src/serving/launch/serve_config.hpp"
+#include "src/serving/music/music_serve_launch.hpp"
 #include "src/serving/text/text_serve_launch.hpp"
 #include "src/serving/vision/image_serve_launch.hpp"
 #include "src/serving/vision/video_serve_launch.hpp"
@@ -24,7 +25,7 @@ namespace gufo::server {
 using ServeModalityConfig =
     std::variant<TextServeConfig, VideoServeConfig, ImageServeConfig,
                  SpeechServeConfig, EmbeddingServeConfig, DecisionServeConfig,
-                 RerankServeConfig>;
+                 RerankServeConfig, MusicServeConfig>;
 
 struct ServeConfig {
   ServeServerConfig server;

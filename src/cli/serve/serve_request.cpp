@@ -182,6 +182,16 @@ server::DecisionServeConfig DecisionOf(const GufoCliServeDecision& options) {
   return decision;
 }
 
+server::MusicServeConfig MusicOf(const GufoCliServeMusic& options) {
+  server::MusicServeConfig music;
+  music.model = PathOf(options.model);
+  Set(options.root, &music.root);
+  Set(options.ttl_seconds, &music.ttl_seconds);
+  music.served_model_names =
+      Strings(options.served_model_names, options.served_model_name_count);
+  return music;
+}
+
 server::RerankServeConfig RerankOf(const GufoCliServeRerank& options) {
   server::RerankServeConfig rerank;
   rerank.model = PathOf(options.model);
@@ -203,6 +213,8 @@ server::ServeModalityConfig ModalityOf(const GufoCliServeRequest& request) {
     return DecisionOf(*request.decision);
   if (request.rerank != nullptr)
     return RerankOf(*request.rerank);
+  if (request.music != nullptr)
+    return MusicOf(*request.music);
   return TextOf(*request.llm);
 }
 

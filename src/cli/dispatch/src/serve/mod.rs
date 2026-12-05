@@ -7,6 +7,7 @@
 mod decision;
 mod embedding;
 mod image;
+mod music;
 mod rerank;
 mod speech;
 mod text;
@@ -23,6 +24,7 @@ pub(crate) use crate::values::{
 pub(crate) use decision::GufoCliServeDecision;
 pub(crate) use embedding::GufoCliServeEmbedding;
 pub(crate) use image::GufoCliServeImage;
+pub(crate) use music::GufoCliServeMusic;
 pub(crate) use rerank::GufoCliServeRerank;
 pub(crate) use speech::GufoCliServeSpeech;
 pub(crate) use text::GufoCliServeLlm;
@@ -52,6 +54,7 @@ pub struct GufoCliServeRequest {
     pub embedding: *const GufoCliServeEmbedding,
     pub decision: *const GufoCliServeDecision,
     pub rerank: *const GufoCliServeRerank,
+    pub music: *const GufoCliServeMusic,
 }
 
 impl Request {
@@ -70,6 +73,7 @@ impl Request {
             embedding: std::ptr::null(),
             decision: std::ptr::null(),
             rerank: std::ptr::null(),
+            music: std::ptr::null(),
         };
         match &self.modality {
             Modality::Text(config) => {
@@ -105,6 +109,11 @@ impl Request {
             Modality::Rerank(config) => {
                 let (config, _arrays) = config.ffi();
                 request.rerank = &config;
+                run(&request)
+            }
+            Modality::Music(config) => {
+                let (config, _arrays) = config.ffi();
+                request.music = &config;
                 run(&request)
             }
         }
@@ -172,6 +181,7 @@ pub(crate) enum Modality {
     Embedding(embedding::Config),
     Decision(decision::Config),
     Rerank(rerank::Config),
+    Music(music::Config),
 }
 
 /// The parsed `gufo serve` command line (`GufoCliServeRequest`).
@@ -191,7 +201,7 @@ const VERBOSE_HELP: &[u8] = b"Shorthand for --log-level=debug";
 
 /// The modalities `gufo serve` takes as a subcommand.
 const MODALITIES: &[&[u8]] =
-    &[b"llm", b"video", b"tts", b"asr", b"image", b"embedding", b"decision", b"rerank"];
+    &[b"llm", b"video", b"tts", b"asr", b"image", b"embedding", b"decision", b"rerank", b"music"];
 
 /// Indices of the server options in a parser.
 pub(crate) struct ServerOptions {
@@ -343,6 +353,7 @@ fn print_help(host: &impl Host, topic: &[u8]) {
         }
         b"tts" | b"asr" => modality_help::<speech::Options>(host, topic, false),
         b"image" => modality_help::<image::Options>(host, topic, false),
+        b"music" => modality_help::<music::Options>(host, topic, false),
         b"embedding" => modality_help::<embedding::Options>(host, topic, false),
         b"decision" => modality_help::<decision::Options>(host, topic, false),
         b"rerank" => modality_help::<rerank::Options>(host, topic, false),
@@ -367,6 +378,7 @@ const MODALITY_HELP: &[(&str, &str)] = &[
     ("llm", "Serve text LLM endpoints (/v1/chat/completions, /v1/completions) [default]"),
     ("video", "Serve MiniMax H3 video generation endpoint (/v1/video/generations)"),
     ("image", "Serve Qwen-Image-2.1 (/v1/images/generations, /v1/images/edits)"),
+    ("music", "Serve music generation jobs (/v1/audio/music)"),
     ("tts", "Serve Qwen3-TTS speech synthesis (/v1/audio/speech)"),
     ("asr", "Serve Qwen3-ASR transcription (/v1/audio/transcriptions)"),
     ("embedding", "Serve EmbeddingGemma 2 text, image and audio embeddings (/v1/embeddings)"),
@@ -492,6 +504,8 @@ fn run_with(host: &impl Host, registry: &Registry, args: &[&[u8]]) -> i32 {
                 }
                 b"image" => image::parse(&sub_args, &declared(subcommand), &float, &chars)
                     .map(|parsed| parsed.map(|(s, t, c)| (s, t, Modality::Image(c)))),
+                b"music" => music::parse(&sub_args, &declared(subcommand), &float)
+                    .map(|parsed| parsed.map(|(s, t, c)| (s, t, Modality::Music(c)))),
                 b"embedding" => embedding::parse(&sub_args, &declared(subcommand), &float)
                     .map(|parsed| parsed.map(|(s, t, c)| (s, t, Modality::Embedding(c)))),
                 b"decision" => decision::parse(&sub_args, &declared(subcommand), &float)

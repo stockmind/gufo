@@ -17,7 +17,7 @@
 #include <string_view>
 #include <vector>
 
-#include "src/families/qwen/eager/ops.hpp"
+#include "src/families/qwen/eager/eager_ops.hpp"
 #include "src/models/qwen3_tts/hip/talker_runtime.hpp"
 #include "src/models/qwen3_tts/tokenizer.hpp"
 
